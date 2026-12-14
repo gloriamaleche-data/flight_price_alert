@@ -1,15 +1,20 @@
 import os
-import data_manager
-import flight_search
+from data_manager import DataManager
+from flight_data import FlightData
+from flight_search import FlightSearch
+from notification_manager2 import NotificationManager2
 from dotenv import load_dotenv
 from pprint import pprint
 from datetime import date, timedelta
 from dateutil.relativedelta import relativedelta
 from requests_cache import DO_NOT_CACHE, CachedSession
 
+sheets = DataManager()
+search = FlightSearch()
+flight_prices = FlightData()
+notify = NotificationManager2()
 #=============LOAD ENVIRONMENT VARIABLES===================
 load_dotenv()
-
 #============CACHE ONLY REQUESTS FROM THE FLIGHT DATA======
 serp_url = os.getenv("SERPAPI_ENDPOINT")
 urls_expire_after = {
@@ -18,18 +23,22 @@ urls_expire_after = {
 }
 session = CachedSession(cache_name="flight_cache", urls_expire_after=urls_expire_after)
 
-#=================SET THE DATES============================
+#=================SET DATES============================
 tomorrow = date.today() + timedelta(days=1)
 six_months_from_today = date.today() + relativedelta(months=6)
 
+sheet_data = sheets.get_sheets_data()
+origin_city_iata = "NBO"
 
+for destination in sheet_data:
+    print(f'Getting flights for {destination["city"]}....')
+    data = search.check_flights(origin_city_iata, destination["iataCode"], tomorrow, six_months_from_today)
+    cheapest_flight = flight_prices.find_cheapest_flight(data, six_months_from_today)
+    if cheapest_flight.price != "N/A" and cheapest_flight.price < destination["lowestPrice"]:
+        pprint(f"A lower price has been found to {destination["city"]}!")
+        sheets.update_price(destination["id"], cheapest_flight.price)
 
-flight = flight_search.FlightSearch()
-pprint(flight.check_flights("NBO", "MBA", "2026-12-12", "2026-12-18"))
-
-
-
-
-
-#sheet_data = data_manager.DataManager()
-#pprint(sheet_data.get_sheets_data())
+        notify.send_whatsapp(message=f"Low price alert! Only USD{cheapest_flight.price} to fly from {origin_city_iata} to {destination['iataCode']},"
+                                              f"on {tomorrow} until {six_months_from_today}")
+    else:
+        print("Oops! No updates here.")

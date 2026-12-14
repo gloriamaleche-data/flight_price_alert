@@ -1,5 +1,6 @@
 import os
 import requests
+from pprint import pprint
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -20,6 +21,18 @@ class FlightSearch:
             "api_key": self._serp_key
         }
         response = requests.get(SERP_URL, params=parameters)
-        response.raise_for_status()
-        return response.json()
+        if response.status_code != 200:
+            print(f"check_flights() response error code: {response.status_code}")
+            return None
+        data = response.json()
+
+        if 'error' in response.json():
+            print(f"API retrieval error: {data['error']}")
+            return None
+
+        return data
+
+if __name__ == "__main__":
+    search = FlightSearch()
+    pprint(search.check_flights("NBO", "KIS", "2026-12-15", "2027-06-14"))
 

@@ -9,7 +9,7 @@ A Python project that retrieves flight information using the SerpApi Google Flig
 - Requests-Cache
 - SerpApi
 - Python-dotenv
-- Twilio
+- CallMeBot
 
 ## Current Progress
 
@@ -18,9 +18,9 @@ A Python project that retrieves flight information using the SerpApi Google Flig
 - [x] Working with JSON API responses
 - [x] Environment variable configuration
 - [x] Implementing selective response caching
-- [ ] Flight price comparison
-- [ ] Automated price monitoring
-- [ ] SMS notifications
+- [x] Flight price comparison
+- [x] Automated price monitoring
+- [x] SMS notifications
 
 ## Setup
 
