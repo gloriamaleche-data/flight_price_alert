@@ -30,6 +30,7 @@ six_months_from_today = date.today() + relativedelta(months=6)
 sheet_data = sheets.get_sheets_data()
 origin_city_iata = "NBO"
 
+customer_emails = sheets.get_customer_emails()
 for destination in sheet_data:
     print(f'Getting flights for {destination["city"]}....')
     data = search.check_flights(origin_city_iata, destination["iataCode"], tomorrow, six_months_from_today)
@@ -38,7 +39,10 @@ for destination in sheet_data:
         pprint(f"A lower price has been found to {destination["city"]}!")
         sheets.update_price(destination["id"], cheapest_flight.price)
 
-        notify.send_whatsapp(message=f"Low price alert! Only USD{cheapest_flight.price} to fly from {origin_city_iata} to {destination['iataCode']},"
-                                              f"on {tomorrow} until {six_months_from_today}")
+        #notify.send_whatsapp(message=f"Low price alert! Only USD{cheapest_flight.price} to fly from {origin_city_iata} to {destination['iataCode']},"
+                                              #f" on {tomorrow} until {six_months_from_today}")
+        for email in customer_emails:
+            notify.send_email(email_address = email, message=f"Low price alert! Only USD{cheapest_flight.price} to fly from {origin_city_iata} to {destination['iataCode']},"
+                                              f" on {tomorrow} until {six_months_from_today}")
     else:
-        print("Oops! No updates here.")
+        print(f"Oops! No updates here. Current price in sheets: {destination['lowestPrice']}, price in google flights: {cheapest_flight.price}")

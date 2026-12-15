@@ -7,8 +7,9 @@ load_dotenv()
 class DataManager:
     def __init__(self):
         self.sheety_endpoint = os.getenv("GOOGLE_SHEETS_ENDPOINT")
-        self.sheety_token = os.getenv("GOOGLE_SHEETS_AUTH_TOKEN")
-        self.header = {'Authorization': f'Bearer {self.sheety_token}'}
+        self.sheety_users_endpoint = os.getenv("GSHEETS_USERS_ENDPOINT")
+        self._sheety_token = os.getenv("GOOGLE_SHEETS_AUTH_TOKEN")
+        self.header = {'Authorization': f'Bearer {self._sheety_token}'}
 
     def get_sheets_data(self):
         response = requests.get(url=self.sheety_endpoint, headers=self.header)
@@ -26,7 +27,15 @@ class DataManager:
         response.raise_for_status()
         return response.json()
 
+    #====================GET CUSTOMER EMAILS FROM GSHEETS=============================
+    def get_customer_emails(self):
+        response = requests.get(url=self.sheety_users_endpoint, headers=self.header)
+        response.raise_for_status()
+        emails = [user['whatIsYourEmailAddress?'] for user in response.json()['users']]
+        return emails
+
+
 
 if __name__ == "__main__":
     x = DataManager()
-    print(x.get_sheets_data())
+    print(x.get_customer_emails())
