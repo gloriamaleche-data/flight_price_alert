@@ -10,6 +10,7 @@ A Python project that retrieves flight information using the SerpApi Google Flig
 - SerpApi
 - Python-dotenv
 - CallMeBot
+- smtplib
 
 ## Current Progress
 
@@ -21,6 +22,7 @@ A Python project that retrieves flight information using the SerpApi Google Flig
 - [x] Flight price comparison
 - [x] Automated price monitoring
 - [x] SMS notifications
+- [x] Email notifications
 
 ## Setup
 
